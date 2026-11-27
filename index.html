@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penilaian Akhir Semester Ganjil - Informatika</title>
+<style>
+:root{--p:#1e3a5f;--a:#2f6fb3;--bg:#f3f5f9;--t:#1f2937;--m:#6b7280;--l:#d9dee7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--t);line-height:1.5}
+.w{max-width:820px;margin:0 auto;padding:16px}
+.hd{background:var(--p);color:#fff}.hd .w{padding:14px 16px}
+h1{margin:0;font-size:20px}.hd small{opacity:.8}
+h2{font-size:16px;margin:0 0 8px;color:var(--p)}
+.card{background:#fff;border:1px solid var(--l);border-radius:8px;padding:18px;margin-bottom:14px}
+label{font-size:14px;color:var(--m)}
+select,button{font:inherit;padding:10px 12px;border-radius:6px;border:1px solid var(--l);width:100%;margin:4px 0 12px;background:#fff}
+button{background:var(--a);color:#fff;border:0;cursor:pointer;margin-bottom:0}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.opt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+button.s{background:#fff;color:var(--a);border:1px solid var(--a)}
+ol{padding-left:20px;margin:0;font-size:14px}
+#msg{color:#b91c1c;font-size:14px;min-height:20px;margin:0 0 8px}
+#bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--l)}
+#bar .w{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:14px}
+.tm{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:var(--p)}.tm.lo{color:#b91c1c}
+#qt{font-size:17px;margin:6px 0 12px}
+.opt{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--l);border-radius:6px;margin:8px 0;cursor:pointer}
+.opt.on{border-color:var(--a);background:#eaf2fb}
+.row{display:flex;gap:10px}.row button{margin:0}
+#nv{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#nv button{padding:6px 0;margin:0;background:#fff;color:var(--t);border:1px solid var(--l)}
+#nv .d{background:var(--a);color:#fff}#nv .c{outline:2px solid var(--p)}
+#ov{position:fixed;inset:0;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.hide{display:none!important}
+.big{font-size:56px;font-weight:700;color:var(--p);margin:8px 0}
+</style></head><body>
+<div class="hd"><div class="w"><h1>Penilaian Akhir Semester Ganjil</h1><small>Informatika, SMK Negeri 6 Makassar</small></div></div>
+
+<div id="s1" class="w">
+ <div class="card"><h2>Identitas peserta</h2>
+  <label for="kelas">Kelas</label><select id="kelas"><option>Memuat...</option></select>
+  <label for="nama">Nama</label><select id="nama"><option value="">Pilih kelas terlebih dahulu</option></select>
+  <p id="msg"></p><button id="go" disabled>Mulai ujian</button></div>
+ <div class="card"><h2>Tata tertib</h2><ol>
+  <li>Durasi ujian 60 menit, dihitung sejak Anda menekan Mulai ujian.</li>
+  <li>Kerjakan sendiri. Jangan membuka tab, aplikasi, atau jendela lain selama ujian.</li>
+  <li>Meninggalkan halaman ujian dicatat sebagai pelanggaran dan dapat mengakhiri ujian secara otomatis.</li>
+  <li>Jawaban tersimpan otomatis di perangkat ini dan hanya dapat dikirim satu kali.</li>
+  <li>Waktu habis atau tombol Kumpulkan ditekan, jawaban dikirim dan nilai langsung tampil.</li></ol></div>
+</div>
+
+<div id="s2" class="hide">
+ <div id="bar"><div class="w"><span id="who"></span><span class="tm" id="tm">60:00</span></div></div>
+ <div class="w">
+  <div class="card"><label id="qn"></label><p id="qt"></p><div id="op"></div>
+   <div class="row" style="margin-top:14px"><button class="s" id="pv">Sebelumnya</button><button id="nx">Berikutnya</button></div></div>
+  <div class="card"><h2>Daftar soal</h2><div id="nv"></div><br><button id="sub">Kumpulkan jawaban</button></div>
+ </div>
+ <div id="ov" class="hide"><div class="card" style="max-width:380px;margin:0"><h2>Peringatan</h2>
+  <p>Anda terdeteksi meninggalkan halaman ujian. Pelanggaran ini tercatat dan dilaporkan ke pengawas.</p>
+  <button id="back">Kembali ke soal</button></div></div>
+</div>
+
+<div id="s3" class="hide w"><div class="card" style="text-align:center">
+ <h2>Jawaban terkirim</h2><div id="rn"></div><div class="big" id="nilai"></div><div id="rinci"></div>
+ <p style="color:var(--m);font-size:14px">Terima kasih. Anda dapat menutup halaman ini.</p></div></div>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbygASBk3kKK_iR6_0MDzwbiBjgrqaHxXknwXOgNFnebahKowpn-VEQ0lzgMugKnsKDajQ/exec",DUR=3600,MAXV=5,SOAL={"01": [{"q": "Bagian pada jendela Microsoft Word yang berisi kumpulan tab, grup, dan perintah untuk mengolah dokumen disebut ...", "o": ["Status Bar", "Ruler", "Ribbon", "Title Bar", "Scroll Bar"]}, {"q": "Kombinasi tombol untuk membatalkan (undo) tindakan terakhir yang dilakukan pada dokumen adalah ...", "o": ["Ctrl+Y", "Ctrl+Z", "Ctrl+S", "Ctrl+N", "Ctrl+P"]}, {"q": "Bagian Word yang digunakan untuk mengatur batas margin dan indentasi secara visual, terletak di atas dan di sisi kiri area dokumen, adalah ...", "o": ["Status Bar", "Ribbon", "Quick Access Toolbar", "Ruler", "Scroll Bar"]}, {"q": "Rata teks yang membuat tepi kiri dan tepi kanan paragraf sama-sama lurus dan rapi adalah ...", "o": ["Justify", "Align Left", "Center", "Align Right", "Line Spacing"]}, {"q": "Pengaturan yang digunakan untuk mengubah jarak antarbaris di dalam satu paragraf adalah ...", "o": ["Paragraph Spacing", "Font Size", "Alignment", "Underline", "Line Spacing"]}, {"q": "Untuk membuat teks yang sedang dipilih menjadi tebal (bold), kombinasi tombol yang digunakan adalah ...", "o": ["Ctrl+I", "Ctrl+B", "Ctrl+U", "Ctrl+T", "Ctrl+K"]}, {"q": "Daftar yang butir-butirnya diawali simbol, misalnya titik hitam, dan tidak berurutan disebut ...", "o": ["Numbered List", "Multilevel List", "Drop Cap", "Bullet List", "Text Box"]}, {"q": "Keuntungan utama menggunakan Styles seperti Heading 1 dan Heading 2 pada dokumen adalah ...", "o": ["format judul dan subjudul menjadi konsisten serta mudah diubah sekaligus", "dokumen tersimpan otomatis setiap menit", "dokumen berubah menjadi tabel", "orientasi kertas berubah menjadi landscape", "jumlah halaman bertambah otomatis"]}, {"q": "Style bawaan yang digunakan untuk teks isi paragraf biasa pada dokumen Word adalah ...", "o": ["Heading 1", "Heading 2", "Normal", "Title", "Subtitle"]}, {"q": "Untuk menggabungkan beberapa sel yang bersebelahan menjadi satu sel pada tabel, perintah yang dipilih adalah ...", "o": ["Split Cells", "AutoFit", "Sort", "Shading", "Merge Cells"]}, {"q": "Perintah Sort pada tabel digunakan untuk ...", "o": ["memberi warna latar pada sel", "mengurutkan data dalam tabel, misalnya dari A sampai Z", "menyesuaikan lebar kolom dengan isi sel", "membagi sel menjadi beberapa kolom", "memberi garis tepi pada tabel"]}, {"q": "Fitur untuk mengubah warna latar sel agar tabel tampak lebih menarik adalah ...", "o": ["Border", "AutoFit", "Shading", "Merge Cells", "Sort"]}, {"q": "Jarak kosong antara tepi kertas dan area teks pada dokumen diatur melalui ...", "o": ["Margin", "Orientation", "Page Break", "Section Break", "Text Wrapping"]}, {"q": "Orientasi halaman yang ukuran lebarnya lebih panjang daripada tingginya disebut ...", "o": ["Portrait", "Narrow", "Legal", "Landscape", "Mirrored"]}, {"q": "Perintah untuk memindahkan teks ke halaman berikutnya meskipun halaman yang sedang dikerjakan belum penuh adalah ...", "o": ["Orientation", "Margin", "AutoFit", "Text Wrapping", "Page Break"]}, {"q": "Bagian dokumen yang berada di area atas setiap halaman dan biasanya memuat judul atau nama instansi disebut ...", "o": ["Footer", "Header", "Footnote", "Margin", "Caption"]}, {"q": "Pengaturan posisi nomor halaman, misalnya di bawah halaman bagian tengah atau kanan, dilakukan melalui menu ...", "o": ["Insert > Page Number", "Layout > Orientation", "Home > Paragraph", "References > Table of Contents", "View > Ruler"]}, {"q": "Agar Bab I dan Bab II dalam satu dokumen dapat memiliki header yang berbeda, diperlukan ...", "o": ["Page Break", "Line Spacing", "Merge Cells", "Section Break", "Text Wrapping"]}, {"q": "Fitur untuk memasukkan gambar yang tersimpan di komputer ke dalam dokumen Word adalah ...", "o": ["Insert > WordArt", "Insert > Shapes", "Insert > Pictures", "Insert > SmartArt", "Insert > Table"]}, {"q": "Fitur Word yang digunakan untuk membuat bagan visual seperti struktur organisasi atau alur proses adalah ...", "o": ["WordArt", "Text Wrapping", "Page Number", "Border", "SmartArt"]}], "02": [{"q": "Bagian Word yang memuat tombol pintasan seperti Save, Undo, dan Redo dan dapat diakses cepat di bagian paling atas jendela adalah ...", "o": ["Ribbon", "Quick Access Toolbar", "Ruler", "Status Bar", "Navigation Pane"]}, {"q": "Untuk menyimpan dokumen yang sedang dikerjakan dengan cepat, shortcut yang digunakan adalah ...", "o": ["Ctrl+N", "Ctrl+Z", "Ctrl+O", "Ctrl+S", "Ctrl+P"]}, {"q": "Pak Budi ingin memindahkan kursor satu kata ke kanan tanpa menggunakan mouse. Tombol yang digunakan adalah ...", "o": ["Ctrl+Panah Kanan", "Ctrl+N", "Ctrl+S", "Shift+Panah Kanan", "Ctrl+Z"]}, {"q": "Agar judul dokumen berada tepat di tengah halaman, alignment yang dipilih adalah ...", "o": ["Align Left", "Align Right", "Justify", "Line Spacing", "Center"]}, {"q": "Rina ingin jarak antarbaris dalam paragraf dibuat lebih lebar agar mudah dibaca. Pengaturan yang sebaiknya ia ubah adalah ...", "o": ["Font Style", "Margin", "Line Spacing", "Orientation", "Bullets"]}, {"q": "Tombol pada tab Home yang berfungsi memberi garis di bawah teks adalah ...", "o": ["Underline", "Bold", "Italic", "Strikethrough", "Subscript"]}, {"q": "Daftar yang butir-butirnya diawali angka atau huruf berurutan (1, 2, 3 atau a, b, c) disebut ...", "o": ["Bullet List", "Drop Cap", "Numbered List", "Text Box", "Page Number"]}, {"q": "Multilevel List digunakan untuk ...", "o": ["membuat tabel bertingkat", "menghapus nomor halaman", "mengubah orientasi kertas", "menyisipkan gambar ke dokumen", "membuat daftar bertingkat dengan level butir berbeda, misalnya 1, 1.1, 1.1.1"]}, {"q": "Agar seluruh judul bab pada laporan memiliki ukuran dan warna huruf yang sama secara efisien, cara yang tepat adalah ...", "o": ["mengatur ukuran huruf satu per satu secara manual", "menerapkan style Heading 1 pada setiap judul bab", "mengganti jenis kertas", "menambahkan section break di setiap bab", "memakai WordArt untuk setiap judul"]}, {"q": "Langkah awal untuk membuat tabel pada dokumen Word adalah ...", "o": ["membuka tab Layout > Margins", "membuka tab Home > Bullets", "membuka tab References > Insert Footnote", "membuka tab Insert > Table, lalu menentukan jumlah baris dan kolom", "membuka tab View > Ruler"]}, {"q": "Perintah untuk membagi satu sel menjadi beberapa kolom atau baris adalah ...", "o": ["Merge Cells", "AutoFit", "Sort", "Border", "Split Cells"]}, {"q": "Setelah data diisikan, lebar kolom tabel dapat disesuaikan otomatis dengan panjang isi sel menggunakan ...", "o": ["AutoFit", "Shading", "Sort", "Merge Cells", "Border"]}, {"q": "Ukuran kertas yang paling umum digunakan untuk surat dan laporan di Indonesia adalah ...", "o": ["A0", "A1", "A2", "A4", "A8"]}, {"q": "Sebuah tabel jadwal memiliki banyak kolom sehingga terpotong pada halaman Portrait. Pengaturan yang tepat adalah mengubah orientasi menjadi ...", "o": ["Portrait", "Mirrored", "Landscape", "Narrow", "Normal"]}, {"q": "Page Break digunakan untuk ...", "o": ["mengubah warna latar belakang halaman", "memulai halaman baru dari posisi kursor", "membuat tabel baru", "mengurutkan data dalam tabel", "menyisipkan gambar"]}, {"q": "Bagian dokumen yang terletak di area bawah halaman dan sering memuat nomor halaman disebut ...", "o": ["Header", "Margin", "Footer", "Caption", "Heading"]}, {"q": "Perintah untuk menyisipkan header dan footer terdapat pada tab ...", "o": ["Home", "Review", "Mailings", "View", "Insert"]}, {"q": "Dokumen laporan terdiri atas Bab I dan Bab II yang ingin diberi header berbeda. Langkah pertama yang harus dilakukan adalah ...", "o": ["menambahkan nomor halaman", "menyisipkan Section Break di antara Bab I dan Bab II", "mengubah margin dokumen", "mengganti jenis huruf", "menghapus seluruh header"]}, {"q": "Fitur Text Wrapping pada gambar berfungsi untuk ...", "o": ["mengatur bagaimana teks mengalir di sekitar gambar", "mengubah ukuran kertas", "menambah tabel pada dokumen", "membuat nomor halaman", "menyimpan dokumen otomatis"]}, {"q": "Fitur untuk membuat teks bergaya dekoratif seperti judul poster dengan efek warna dan bayangan adalah ...", "o": ["SmartArt", "Shapes", "Table", "WordArt", "Page Number"]}], "03": [{"q": "Tab pada Ribbon yang berisi perintah pengaturan font, paragraf, dan style adalah ...", "o": ["Insert", "Layout", "References", "View", "Home"]}, {"q": "Untuk membuat dokumen baru yang kosong, shortcut yang digunakan adalah ...", "o": ["Ctrl+S", "Ctrl+Z", "Ctrl+N", "Ctrl+B", "Ctrl+P"]}, {"q": "Tab yang digunakan untuk menyisipkan tabel, gambar, dan header/footer adalah ...", "o": ["Home", "Insert", "Layout", "References", "View"]}, {"q": "Ukuran huruf (Font Size) pada Word dinyatakan dalam satuan ...", "o": ["sentimeter (cm)", "persen (%)", "inci (inch)", "point (pt)", "baris"]}, {"q": "Alignment yang membuat teks sejajar dengan batas kiri halaman dan lazim dipakai pada paragraf biasa adalah ...", "o": ["Align Left", "Center", "Align Right", "Line Spacing", "Font Size"]}, {"q": "Paragraph Spacing digunakan untuk mengatur ...", "o": ["jarak antarkata dalam satu baris", "ukuran kertas dokumen", "lebar kolom pada tabel", "jarak sebelum dan sesudah paragraf", "jumlah halaman dokumen"]}, {"q": "Pada Multilevel List, butir yang ingin diturunkan menjadi tingkat lebih rendah dapat dilakukan dengan ...", "o": ["menekan Ctrl+S", "menekan tombol Tab di awal butir", "menekan Ctrl+N", "menekan Enter dua kali", "menekan tombol Delete"]}, {"q": "Style yang tepat digunakan untuk judul bab utama pada sebuah laporan adalah ...", "o": ["Heading 1", "Heading 2", "Normal", "Footnote Text", "Caption"]}, {"q": "Seorang siswa memperbesar dan menebalkan setiap judul bab secara manual sehingga kesulitan menyeragamkannya. Solusi terbaik untuk masalah ini adalah ...", "o": ["menambah ukuran margin", "mengubah orientasi menjadi landscape", "menggabungkan seluruh sel", "menambahkan WordArt", "menggunakan Styles Heading agar perubahan format berlaku serentak"]}, {"q": "Garis tepi pada tabel diatur melalui fitur ...", "o": ["Shading", "Sort", "Border", "AutoFit", "Split Cells"]}, {"q": "Data nama siswa dalam tabel dapat diurutkan dari A sampai Z dengan perintah ...", "o": ["Sort", "Merge Cells", "Shading", "Split Cells", "Page Break"]}, {"q": "Judul tabel yang membentang di atas tiga kolom dapat dibuat dengan cara ...", "o": ["menggunakan Split Cells", "menggunakan Sort", "menggunakan AutoFit", "menggunakan Shading", "memilih tiga sel, lalu menggunakan Merge Cells"]}, {"q": "Section Break berfungsi untuk ...", "o": ["menghapus tabel dari dokumen", "menyorot teks penting", "membagi dokumen menjadi bagian-bagian dengan pengaturan halaman yang dapat berbeda", "menyimpan dokumen otomatis", "menebalkan teks"]}, {"q": "Orientasi Portrait memiliki ciri ...", "o": ["halaman lebih lebar daripada tingginya", "halaman lebih tinggi daripada lebarnya", "halaman tanpa margin", "halaman tanpa header dan footer", "halaman terbagi dua kolom otomatis"]}, {"q": "Perintah pada tab Layout untuk memilih ukuran kertas seperti A4 atau Letter adalah ...", "o": ["Margins", "Orientation", "Breaks", "Size", "Columns"]}, {"q": "Agar nomor halaman muncul di bagian bawah halaman, opsi Page Number yang dipilih adalah ...", "o": ["Bottom of Page", "Top of Page", "Page Margins", "Remove Page Numbers", "Format Page Numbers"]}, {"q": "Pada laporan, halaman kata pengantar sering memakai angka romawi (i, ii, iii), sedangkan isi memakai angka biasa. Hal ini diatur melalui ...", "o": ["Merge Cells pada tabel", "Text Wrapping pada gambar", "Sort pada tabel", "Format Page Numbers pada section yang berbeda", "WordArt pada judul"]}, {"q": "Footer Bab I tetap sama dengan Bab II meskipun sudah ada section break. Penyebab yang paling mungkin adalah ...", "o": ["margin terlalu sempit", "orientasi masih portrait", "opsi Link to Previous masih aktif", "tabel belum digabung", "huruf belum ditebalkan"]}, {"q": "Fitur untuk membuat diagram proses atau siklus dengan tata letak siap pakai adalah ...", "o": ["WordArt", "Page Break", "AutoFit", "Merge Cells", "SmartArt"]}, {"q": "Fitur untuk menyisipkan bentuk dasar seperti persegi, panah, dan bintang adalah ...", "o": ["SmartArt", "Shapes", "WordArt", "Table", "Header"]}]};
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let U,P,A=[],cur=0,end=0,V=0,T,fin=false,lv=0;
+const sk=()=>"pas_inf_"+U.kelas+"_"+U.nama;
+const save=()=>{try{localStorage.setItem(sk(),JSON.stringify({A,cur,end,V,P}))}catch(e){}};
+const scr=id=>["s1","s2","s3"].forEach(x=>$(x).classList.toggle("hide",x!=id));
+const msg=t=>{$("msg").textContent=t||""};
+const get=async p=>(await fetch(API+"?"+new URLSearchParams(p))).json();
+const post=async b=>(await fetch(API,{method:"POST",body:JSON.stringify(b)})).json();
+
+async function init(){
+ try{const d=await get({a:"kelas"});
+  $("kelas").innerHTML='<option value="">Pilih kelas</option>'+d.kelas.map(k=>`<option>${esc(k)}</option>`).join("")}
+ catch(e){msg("Tidak dapat terhubung ke server. Muat ulang halaman.")}}
+async function pilihKelas(){
+ const k=$("kelas").value;$("go").disabled=true;msg();
+ $("nama").innerHTML='<option value="">Pilih kelas terlebih dahulu</option>';if(!k)return;
+ try{const d=await get({a:"peserta",kelas:k});
+  if(d.status!=="BUKA"){msg(d.info);return}
+  $("nama").innerHTML='<option value="">Pilih nama</option>'+d.peserta.map(p=>
+   `<option value="${esc(p.nama)}" ${p.sudah?"disabled":""}>${esc(p.nama)}${p.sudah?" (sudah mengerjakan)":""}</option>`).join("")}
+ catch(e){msg("Gagal memuat daftar nama. Coba pilih kelas lagi.")}}
+async function mulai(){
+ U={kelas:$("kelas").value,nama:$("nama").value};if(!U.nama)return;
+ $("go").disabled=true;msg();
+ try{const d=await get({a:"mulai",kelas:U.kelas,nama:U.nama});
+  if(!d.ok){msg(d.info);$("go").disabled=false;return}
+  P=d.paket;A=Array(20).fill("");cur=0;V=0;end=Date.now()+DUR*1000;
+  try{const s=JSON.parse(localStorage.getItem(sk()));if(s&&s.P===P&&s.end)({A,cur,end,V}=s)}catch(e){}
+  save();scr("s2");
+  $("who").textContent=U.nama+", "+U.kelas+", Paket "+P;
+  render();T=setInterval(tick,1000);tick()}
+ catch(e){msg("Gagal terhubung ke server. Coba lagi.");$("go").disabled=false}}
+function render(){
+ const q=SOAL[P][cur];
+ $("qn").textContent="Soal "+(cur+1)+" dari 20";$("qt").textContent=q.q;
+ $("op").innerHTML=q.o.map((t,i)=>{const l="abcde"[i];
+  return `<div class="opt ${A[cur]==l?"on":""}" data-l="${l}" tabindex="0"><b>${l}.</b><span>${esc(t)}</span></div>`}).join("");
+ $("nv").innerHTML=A.map((a,i)=>`<button class="${a?"d":""} ${i==cur?"c":""}" data-i="${i}">${i+1}</button>`).join("");
+ $("pv").disabled=!cur;$("nx").disabled=cur==19}
+function pick(e){const o=e.target.closest(".opt");if(o){A[cur]=o.dataset.l;save();render()}}
+function tick(){
+ const s=Math.max(0,Math.round((end-Date.now())/1000));
+ $("tm").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ $("tm").classList.toggle("lo",s<300);if(!s&&!fin)kirim(true)}
+function pelanggaran(){
+ const n=Date.now();if(n-lv<1500||fin||$("s2").classList.contains("hide"))return;
+ lv=n;V++;save();if(V>=MAXV){kirim(true);return}$("ov").classList.remove("hide")}
+async function kirim(auto){
+ if(fin)return;
+ if(!auto){const k=A.filter(x=>!x).length;
+  if(!confirm(k?`Masih ada ${k} soal belum dijawab. Kumpulkan sekarang?`:"Kumpulkan jawaban sekarang?"))return}
+ fin=true;clearInterval(T);$("ov").classList.add("hide");$("sub").disabled=true;$("sub").textContent="Mengirim...";
+ const b={a:"kirim",kelas:U.kelas,nama:U.nama,paket:P,jawab:A.map(x=>x||"-").join(""),pelanggaran:V,
+  durasi:Math.round((DUR-Math.max(0,(end-Date.now())/1000))/60)};
+ for(let i=0;i<4;i++){
+  try{const d=await post(b);
+   if(d.ok){try{localStorage.removeItem(sk())}catch(e){}
+    $("rn").textContent=U.nama+", "+U.kelas;$("nilai").textContent=d.nilai;
+    $("rinci").textContent=d.benar+" dari 20 soal benar";scr("s3");return}
+   if(d.info){fin=false;alert(d.info);return}}
+  catch(e){await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+ fin=false;$("sub").disabled=false;$("sub").textContent="Kirim ulang";
+ alert("Jawaban belum terkirim. Periksa koneksi internet, lalu tekan Kirim ulang. Jawaban Anda tetap tersimpan.")}
+
+$("kelas").onchange=pilihKelas;$("nama").onchange=()=>{$("go").disabled=!$("nama").value};
+$("go").onclick=mulai;$("op").onclick=pick;
+$("op").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();pick(e)}};
+$("nv").onclick=e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.i;save();render()}};
+$("pv").onclick=()=>{cur--;save();render()};$("nx").onclick=()=>{cur++;save();render()};
+$("sub").onclick=()=>kirim(false);$("back").onclick=()=>$("ov").classList.add("hide");
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pelanggaran()});
+window.addEventListener("blur",pelanggaran);
+document.addEventListener("contextmenu",e=>e.preventDefault());
+init();
+</script></body></html>
